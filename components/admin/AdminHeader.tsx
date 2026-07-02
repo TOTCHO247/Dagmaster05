@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { Menu, Bell, ExternalLink } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, Bell, ExternalLink, LogOut } from "lucide-react";
 import Link from "next/link";
 
 const ROUTE_LABELS: Record<string, string> = {
@@ -30,6 +30,13 @@ interface Props {
 
 export function AdminHeader({ onMenuClick }: Props) {
   const pathname = usePathname() ?? "/";
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" });
+    router.push("/admin/login");
+    router.refresh();
+  };
   const baseRoute = "/" + pathname.split("/").slice(1, 3).join("/");
   const pageLabel = ROUTE_LABELS[baseRoute] ?? "Панель управления";
 
@@ -67,6 +74,13 @@ export function AdminHeader({ onMenuClick }: Props) {
           </div>
           <span className="hidden sm:block text-sm font-medium text-slate-700">Администратор</span>
         </div>
+        <button
+          onClick={handleLogout}
+          title="Выйти"
+          className="p-1.5 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 transition-colors"
+        >
+          <LogOut className="w-4 h-4" />
+        </button>
       </div>
     </header>
   );

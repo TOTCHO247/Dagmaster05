@@ -26,6 +26,7 @@ export function AuthModal({ open, onClose, defaultTab = "login" }: Props) {
   const [regRole, setRegRole] = useState<"customer" | "master">("customer");
   const [regStep, setRegStep] = useState<1 | 2>(1);
   const [regForm, setRegForm] = useState({ email: "", firstName: "", lastName: "", city: "", password: "" });
+  const [regErrors, setRegErrors] = useState<Record<string, string>>({});
   const [code, setCode] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
 
@@ -40,6 +41,7 @@ export function AuthModal({ open, onClose, defaultTab = "login" }: Props) {
       setRegRole("customer");
       setCode("");
       setResendCooldown(0);
+      setRegErrors({});
     }
   }, [open]);
 
@@ -86,12 +88,17 @@ export function AuthModal({ open, onClose, defaultTab = "login" }: Props) {
   // ── Register step 1: send code ─────────────────────────────────────────────
   const sendCode = async () => {
     setError(null);
-    if (!regForm.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regForm.email)) {
-      return setError("Введите корректный e-mail");
+    const errs: Record<string, string> = {};
+    if (!regForm.firstName.trim()) errs.firstName = "Введите имя";
+    if (!regForm.lastName.trim()) errs.lastName = "Введите фамилию";
+    if (!regForm.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regForm.email))
+      errs.email = "Введите корректный e-mail";
+    if (regForm.password.length < 6) errs.password = "Минимум 6 символов";
+    if (Object.keys(errs).length > 0) {
+      setRegErrors(errs);
+      return;
     }
-    if (!regForm.firstName.trim()) return setError("Введите имя");
-    if (!regForm.lastName.trim()) return setError("Введите фамилию");
-    if (regForm.password.length < 6) return setError("Пароль должен быть не менее 6 символов");
+    setRegErrors({});
 
     setLoading(true);
     try {
@@ -266,33 +273,33 @@ export function AuthModal({ open, onClose, defaultTab = "login" }: Props) {
                   </p>
                 </div>
               ) : (
-            <form onSubmit={handleSendCode} className="space-y-3" noValidate>
+            <form key="customer-form" onSubmit={handleSendCode} className="space-y-3" noValidate>
               <div className="grid grid-cols-2 gap-2">
-                <Field label="Имя" icon={<User className="h-4 w-4 text-slate-400" />}>
+                <Field label="Имя" icon={<User className="h-4 w-4 text-slate-400" />} error={regErrors.firstName}>
                   <input
                     type="text"
                     value={regForm.firstName}
-                    onChange={(e) => setRegForm((p) => ({ ...p, firstName: e.target.value }))}
+                    onChange={(e) => { setRegForm((p) => ({ ...p, firstName: e.target.value })); setRegErrors((p) => ({ ...p, firstName: "" })); }}
                     placeholder="Магомед"
                     className="flex-1 text-sm outline-none bg-transparent text-slate-900 placeholder:text-slate-400"
                   />
                 </Field>
-                <Field label="Фамилия" icon={null}>
+                <Field label="Фамилия" icon={null} error={regErrors.lastName}>
                   <input
                     type="text"
                     value={regForm.lastName}
-                    onChange={(e) => setRegForm((p) => ({ ...p, lastName: e.target.value }))}
+                    onChange={(e) => { setRegForm((p) => ({ ...p, lastName: e.target.value })); setRegErrors((p) => ({ ...p, lastName: "" })); }}
                     placeholder="Алиев"
                     className="flex-1 text-sm outline-none bg-transparent text-slate-900 placeholder:text-slate-400"
                   />
                 </Field>
               </div>
 
-              <Field label="E-mail" icon={<Mail className="h-4 w-4 text-slate-400" />}>
+              <Field label="E-mail" icon={<Mail className="h-4 w-4 text-slate-400" />} error={regErrors.email}>
                 <input
                   type="email"
                   value={regForm.email}
-                  onChange={(e) => setRegForm((p) => ({ ...p, email: e.target.value }))}
+                  onChange={(e) => { setRegForm((p) => ({ ...p, email: e.target.value })); setRegErrors((p) => ({ ...p, email: "" })); }}
                   placeholder="example@mail.ru"
                   className="flex-1 text-sm outline-none bg-transparent text-slate-900 placeholder:text-slate-400"
                   autoComplete="email"
@@ -335,11 +342,11 @@ export function AuthModal({ open, onClose, defaultTab = "login" }: Props) {
                 )}
               </div>
 
-              <Field label="Пароль" icon={<Lock className="h-4 w-4 text-slate-400" />}>
+              <Field label="Пароль" icon={<Lock className="h-4 w-4 text-slate-400" />} error={regErrors.password}>
                 <input
                   type={showPass ? "text" : "password"}
                   value={regForm.password}
-                  onChange={(e) => setRegForm((p) => ({ ...p, password: e.target.value }))}
+                  onChange={(e) => { setRegForm((p) => ({ ...p, password: e.target.value })); setRegErrors((p) => ({ ...p, password: "" })); }}
                   placeholder="Минимум 6 символов"
                   className="flex-1 text-sm outline-none bg-transparent text-slate-900 placeholder:text-slate-400"
                   autoComplete="new-password"
@@ -436,14 +443,18 @@ export function AuthModal({ open, onClose, defaultTab = "login" }: Props) {
   );
 }
 
-function Field({ label, icon, children }: { label: string; icon: React.ReactNode; children: React.ReactNode }) {
+function Field({ label, icon, children, error }: { label: string; icon: React.ReactNode; children: React.ReactNode; error?: string }) {
   return (
     <div>
       <label className="block text-xs font-medium text-slate-600 mb-1">{label}</label>
-      <div className="flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2.5 bg-white focus-within:border-slate-300 transition-colors">
+      <div className={cn(
+        "flex items-center gap-2 border rounded-xl px-3 py-2.5 bg-white focus-within:border-slate-300 transition-colors",
+        error ? "border-red-400 bg-red-50" : "border-slate-200"
+      )}>
         {icon}
         {children}
       </div>
+      {error && <p className="text-xs text-red-500 mt-1">{error}</p>}
     </div>
   );
 }

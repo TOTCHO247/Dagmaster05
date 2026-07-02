@@ -82,7 +82,7 @@ export function Hero() {
             <button
               key={s}
               type="button"
-              onClick={() => setQuery(s)}
+              onClick={() => router.push(`/masters?q=${encodeURIComponent(s)}&city=${encodeURIComponent(city)}`)}
               className="text-xs bg-white border border-slate-200 hover:border-emerald-300 hover:text-emerald-700 rounded-full px-3 py-1.5 text-slate-600 transition-colors cursor-pointer"
             >
               {s}

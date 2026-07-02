@@ -8,6 +8,8 @@ export async function Promotions() {
   const all = await getPromotions();
   const promos = all.slice(0, 3);
 
+  if (promos.length === 0) return null;
+
   return (
     <section className="py-14 px-4 bg-gradient-to-br from-emerald-50 to-blue-50">
       <div className="max-w-7xl mx-auto">

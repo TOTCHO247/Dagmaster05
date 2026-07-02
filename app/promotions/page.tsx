@@ -21,11 +21,19 @@ export default async function PromotionsPage() {
         <p className="text-slate-500">Специальные предложения от проверенных специалистов</p>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {promos.map((promo) => (
-          <PromotionCard key={promo.id} promotion={promo} />
-        ))}
-      </div>
+      {promos.length === 0 ? (
+        <div className="text-center py-16 text-slate-400">
+          <p className="text-4xl mb-4">🎁</p>
+          <p className="text-xl font-semibold text-slate-600">Акций пока нет</p>
+          <p className="text-sm mt-2">Мастера скоро добавят специальные предложения</p>
+        </div>
+      ) : (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {promos.map((promo) => (
+            <PromotionCard key={promo.id} promotion={promo} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

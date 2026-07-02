@@ -15,7 +15,10 @@ interface RequestCardProps {
 
 export function RequestCard({ request, onRespond, showRespond = true }: RequestCardProps) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden">
+    <Link
+      href={`/requests/${request.id}`}
+      className="block bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden cursor-pointer"
+    >
       {request.urgency === "urgent" && (
         <div className="bg-red-500 px-4 py-1.5 flex items-center gap-2">
           <AlertCircle className="h-3.5 w-3.5 text-white" />
@@ -26,9 +29,7 @@ export function RequestCard({ request, onRespond, showRespond = true }: RequestC
       <div className="p-4">
         <div className="flex items-start justify-between gap-2 mb-2">
           <h3 className="font-bold text-slate-900 text-sm leading-tight flex-1">{request.title}</h3>
-          <Link href={`/requests/${request.id}`}>
-            <ChevronRight className="h-4 w-4 text-slate-400 hover:text-emerald-600 transition-colors shrink-0 mt-0.5" />
-          </Link>
+          <ChevronRight className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
         </div>
 
         {/* Category & meta */}
@@ -71,7 +72,7 @@ export function RequestCard({ request, onRespond, showRespond = true }: RequestC
                 size="sm"
                 className="text-xs h-8"
                 variant={request.urgency === "urgent" ? "urgent" : "default"}
-                onClick={() => onRespond?.(request.id)}
+                onClick={(e) => { e.preventDefault(); onRespond?.(request.id); }}
               >
                 Откликнуться
               </Button>
@@ -79,6 +80,6 @@ export function RequestCard({ request, onRespond, showRespond = true }: RequestC
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

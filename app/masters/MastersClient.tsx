@@ -5,6 +5,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { MasterCard } from "@/components/cards/MasterCard";
 import { Button } from "@/components/ui/button";
 import { CITIES } from "@/data/mock-data";
+import { pluralize } from "@/lib/utils";
 import type { Master, Category, City } from "@/types";
 
 type SortType = "rating" | "price" | "orders" | "new";
@@ -66,7 +67,7 @@ export default function MastersPage({ initialMasters, categories }: Props) {
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-1">
           Мастера в Дагестане
         </h1>
-        <p className="text-slate-500">Найдено {filtered.length} специалистов</p>
+        <p className="text-slate-500">Найдено {pluralize(filtered.length, "специалист", "специалиста", "специалистов")}</p>
       </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 p-4 mb-6 shadow-sm">

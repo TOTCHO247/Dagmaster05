@@ -14,14 +14,20 @@ import { CityCombobox } from "@/components/ui/city-combobox";
 import { CategorySelect } from "@/components/ui/category-select";
 import type { Category } from "@/types";
 
+// Проверяет, что строка содержит хотя бы 3 разных символа (защита от "фывфывфывфыв")
+const meaningfulText = (min: number, msg: string) =>
+  z.string()
+    .min(min, msg)
+    .refine((v) => new Set(v.replace(/\s/g, "")).size >= 3, "Введите осмысленный текст");
+
 const schema = z.object({
-  title: z.string().min(5, "Минимум 5 символов"),
+  title: meaningfulText(5, "Минимум 5 символов"),
   categoryId: z.string().min(1, "Выберите категорию"),
   city: z.string().min(1, "Выберите город"),
   district: z.string().optional(),
   deadline: z.string().min(1, "Укажите срок"),
   urgency: z.enum(["normal", "urgent"]),
-  description: z.string().min(10, "Минимум 10 символов"),
+  description: meaningfulText(10, "Минимум 10 символов"),
   budget: z.string().optional(),
   name: z.string().min(2, "Введите ваше имя"),
   phone: z.string().min(10, "Введите номер телефона"),

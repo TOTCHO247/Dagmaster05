@@ -50,7 +50,7 @@ export default async function CityPage({ params }: Props) {
           Мастера в {city.name}
         </h1>
         <p className="text-slate-600 mb-4">
-          {city.masters} специалистов · {city.requests} открытых заявок
+          {cityMasters.length} специалистов · {city.requests} открытых заявок
         </p>
         <Link href={`/create-request?city=${city.name}`}>
           <Button size="lg">Оставить заявку в {city.name}</Button>
