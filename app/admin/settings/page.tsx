@@ -228,6 +228,15 @@ export default function SettingsPage() {
         </div>
       </section>
 
+      {/* DB Migration */}
+      <section className="bg-amber-50 rounded-xl border border-amber-200 p-5 space-y-3">
+        <h3 className="text-sm font-bold text-amber-900">Обновление базы данных</h3>
+        <p className="text-xs text-amber-700 leading-relaxed">
+          Запускает <code className="bg-amber-100 px-1 rounded">drizzle/upgrade.sql</code> — создаёт недостающие таблицы (messages, users, cities и др.) и добавляет новые колонки. Безопасно запускать повторно.
+        </p>
+        <MigrateButton />
+      </section>
+
       {/* Bottom save */}
       <div className="flex justify-end pb-6">
         <button onClick={save} disabled={saving}
@@ -235,6 +244,52 @@ export default function SettingsPage() {
           <Save className="w-4 h-4" />{saving ? "Сохранение..." : "Сохранить настройки"}
         </button>
       </div>
+    </div>
+  );
+}
+
+function MigrateButton() {
+  const [running, setRunning] = useState(false);
+  const [result, setResult] = useState<{ results: { sql: string; ok: boolean; error?: string }[]; failed: number } | null>(null);
+
+  const run = async () => {
+    setRunning(true);
+    setResult(null);
+    try {
+      const res = await fetch("/api/admin/migrate", { method: "POST" });
+      const json = await res.json();
+      setResult(json);
+    } catch {
+      toast("Ошибка запуска миграции", "error");
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <button
+        onClick={run}
+        disabled={running}
+        className="flex items-center gap-1.5 px-4 py-2 bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors"
+      >
+        <RefreshCw className={`w-4 h-4 ${running ? "animate-spin" : ""}`} />
+        {running ? "Выполняется..." : "Запустить upgrade.sql"}
+      </button>
+      {result && (
+        <div className={`text-xs rounded-lg px-3 py-2 font-medium ${result.failed === 0 ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}`}>
+          {result.failed === 0
+            ? `✓ Успешно: ${result.results.length} операций`
+            : `Ошибок: ${result.failed} из ${result.results.length}`}
+          {result.failed > 0 && (
+            <ul className="mt-1 space-y-0.5 font-normal">
+              {result.results.filter((r) => !r.ok).map((r, i) => (
+                <li key={i}><span className="font-mono">{r.sql}…</span> → {r.error}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   );
 }
